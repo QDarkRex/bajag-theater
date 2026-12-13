@@ -13,6 +13,24 @@ meaningful change so the next device/agent has continuity. Suggested format:
 
 ---
 
+## 2026-12-13 — Track suspected IDN Gold 2K playback issue
+- Who: QDarkRex (live observation), Sol (incident notes)
+- Did: On Dec 10, x99 received `404: channel not found` from the IVS master playlist,
+  before Streamlink could select a quality. A direct request from the container reproduced
+  the error while the same live link played in the Gold browser session. The failed show
+  offered a 2K option; on Dec 13 the operator confirmed that pulling worked on a show
+  without 2K. The 2K option is a clue, not a confirmed cause.
+- Result: Treat playback as operational for now. No code change, encoder setup, restart,
+  or deployment.
+- Next, if 2K returns or playback fails again:
+  1. If the master playlist returns 404, compare its hostname and path on x99 with the
+     successful browser request for the same live at the same time. Do not capture or
+     share query strings, cookies, tokens, or request headers.
+  2. If the master playlist loads but the 2K variant fails, test 1080p if available.
+     Consider a recorder quality cap only if the lower variant works reliably.
+  3. If 2K records successfully but fails in the web player, check the codec and browser
+     support before considering a 1080p transcode. An encoder cannot fix a master 404.
+
 ## 2026-08-27 — Add read-only livestream status endpoint
 - Who: Luna implementation from Sol contract
 - Did: Added `GET /livestream/status`, derived from the configured runtime and recorder state,
