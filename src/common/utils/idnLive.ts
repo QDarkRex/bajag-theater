@@ -184,11 +184,26 @@ async function fetchGoldPlaybackUrl(stream: IdnLivestream, pageUrl: string, cook
   }
 }
 
+function isMediaLivePlaybackUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && (url.hostname === "media.idn.app" || url.hostname.endsWith(".media.idn.app"));
+  } catch {
+    return false;
+  }
+}
+
 async function resolvePlaybackUrl(stream: IdnLivestream, pageUrl: string, cookieHeader?: string) {
+  const playbackUrl = getPlaybackUrl(stream);
+  // Newer Gold shows publish a CloudFront-protected media.idn.app playlist.
+  // The older IVS APT path returns a channel URL that 404s for these streams.
+  if (playbackUrl && isMediaLivePlaybackUrl(playbackUrl)) {
+    return playbackUrl;
+  }
   if (stream.live_type === "idnliveplus") {
     return fetchGoldPlaybackUrl(stream, pageUrl, cookieHeader ?? "");
   }
-  return getPlaybackUrl(stream);
+  return playbackUrl;
 }
 
 function buildIdnUrl(...segments: string[]) {

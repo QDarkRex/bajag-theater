@@ -203,6 +203,27 @@ describe("IDN Live resolver", () => {
     expect(decryptIdnAptPayload(encryptAptFixture(playbackUrl))).toBe(playbackUrl);
   });
 
+  it("uses the media-live Gold playback URL without IVS authorization", async () => {
+    const pageUrl = "https://www.idn.app/jkt48-official/live/gold-room";
+    const mediaUrl = "https://media.idn.app/live/gold-room/index.m3u8";
+    const detailHtml = nextDataHtml({
+      livestream: {
+        creator: { uuid: "streamer-uuid", username: "jkt48-official" },
+        live_type: "idnliveplus",
+        playback_url: mediaUrl,
+        slug: "gold-room",
+        title: "Gold Room",
+      },
+    });
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(detailHtml));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      getIdnLiveStreamFromUrl(pageUrl, "id_token=id-fixture; access_token=access-fixture; session-id=session-fixture"),
+    ).resolves.toMatchObject({ playbackUrl: mediaUrl });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("requests and decrypts Gold playback authorization", async () => {
     const pageUrl = "https://www.idn.app/jkt48-official/live/gold-room";
     const authorizedUrl = "https://example.us-east-1.playback.live-video.net/api/video/v1/channel.m3u8?token=fixture";

@@ -7,6 +7,24 @@ change. Newest/most important first.
 
 ## Open
 
+### Gold shows can be media-live or IVS
+- **2026-12-19 finding:** Some current Gold / `idnliveplus` shows no longer play through
+  Amazon IVS. The live page reports `provider_slug=media-live` and a playback URL on
+  `media.idn.app`. Forcing the old APT/IVS resolver against those shows returns
+  `404 Can not find channel`, even when the Gold browser session can still play.
+- **Cookies:** `media.idn.app` needs the CloudFront cookies from the same export:
+  `CloudFront-Policy`, `CloudFront-Signature`, and `CloudFront-Key-Pair-Id`. IDN login
+  cookies alone are not enough. CloudFront cookies can expire sooner than `id_token`.
+- **2K:** When the live offers 2K, the master playlist includes a 1440-height variant
+  (`index_2k.m3u8`). The recorder uses Streamlink `best`, so it takes that top variant.
+- **Implemented:** If the page already publishes a trusted `media.idn.app` URL, use it.
+  Keep the IVS APT path for Gold rooms that still publish an IVS channel URL.
+- **Do not assume 2K caused the December 404s.** On 2026-12-19 the 404 happened because
+  the resolver asked IVS for a channel that had already moved to `media.idn.app`.
+- **x99 deploy gap:** The live patch was applied on the server tree at `2439b36`. GitHub
+  `main` already contained later commits, including `/livestream/status`. After the show,
+  sync x99 to GitHub `main` before treating the server as fully current.
+
 ### Gold runtime verification needed after APT resolver fix
 - **2026-07-12 finding:** IDN Gold uses an Amazon IVS private channel. The `playback_url`
   embedded in `__NEXT_DATA__` is the bare IVS channel URL and returns 403 without a playback
@@ -69,8 +87,9 @@ change. Newest/most important first.
 - **Fix:** Manifest resources now use relative `/livestream/proxy/...` URLs, preserving the
   caller's LAN or public HTTPS origin. The UI's VLC field now uses
   `window.location.origin/livestream/output.m3u8` instead of a malformed `/raw` URL.
-- **Quality selection:** The staged follow-up adds Auto plus fixed 1080p/720p/480p/360p/160p
-  endpoints. Web and VLC use the same selector; the recorder remains fixed to `best`.
+- **Quality selection:** The staged follow-up adds Auto plus fixed 1440p/1080p/720p/480p/360p/160p
+  endpoints. 1440p is the 2K variant when the live offers it. Web and VLC use the same
+  selector; the recorder remains fixed to `best`.
 
 ### `docker compose up` fails: `could not select device driver "nvidia"`
 - **Cause:** `docker-compose.yml` reserves an NVIDIA GPU; the VPS has none.
@@ -108,3 +127,6 @@ change. Newest/most important first.
   session-bound URLs created after IVS accepts the playback JWT. They return 403 in another
   client, even on the same Windows device with the same User-Agent. Acquire a fresh JWT from
   IDN's APT endpoint and use the original channel playback URL instead.
+- **Forcing the IVS APT resolver on a `media-live` Gold show** — the live page already
+  publishes `media.idn.app`. Asking IVS for that show returns `404 Can not find channel`.
+  Use the page playback URL and the CloudFront cookies instead.

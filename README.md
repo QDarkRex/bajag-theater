@@ -90,10 +90,18 @@ holds the subscription. Both formats are accepted:
 Point `COOKIES` at that file, or paste the contents into the **Cookies** box in the web UI
 and click **Save Cookies**.
 
-For `idnliveplus` rooms, the app uses the authenticated IDN APT endpoint to obtain a fresh
-Amazon IVS playback authorization URL. The cookie export must therefore include valid
-`id_token`, `access_token`, and `session-id` cookies. Empty/malformed Netscape cookie rows
-produced by some exporters are ignored.
+Gold / `idnliveplus` rooms can use either playback path:
+
+- Newer `media-live` shows publish a `https://media.idn.app/.../index.m3u8` playlist.
+  That playlist is CloudFront-protected, so the cookie export must include
+  `CloudFront-Policy`, `CloudFront-Signature`, and `CloudFront-Key-Pair-Id`.
+- Older Gold shows still use Amazon IVS. For those rooms the app calls the authenticated
+  IDN APT endpoint to obtain a fresh playback authorization URL, which needs valid
+  `id_token`, `access_token`, and `session-id` cookies.
+
+Empty/malformed Netscape cookie rows produced by some exporters are ignored. CloudFront
+cookies can expire sooner than the IDN login tokens; re-export from a still-logged-in Gold
+session if playback or recording suddenly returns 403.
 
 ## HTTP endpoints
 
@@ -103,7 +111,7 @@ produced by some exporters are ignored.
 | GET      | `/health-check`           | Liveness probe.                                                |
 | GET      | `/livestream/status`      | Read-only recording/live state for the master portal.          |
 | GET      | `/livestream/output.m3u8` | Proxied, browser-playable HLS manifest of the current stream. |
-| GET      | `/livestream/{1080p,720p,480p,360p,160p}.m3u8` | HLS manifest locked to one quality for VLC or the web player. |
+| GET      | `/livestream/{1440p,1080p,720p,480p,360p,160p}.m3u8` | HLS manifest locked to one quality for VLC or the web player. 1440p is the 2K variant when the live offers it. |
 | GET      | `/livestream/proxy/*`     | Internal HLS segment/manifest proxy (see security note below).|
 | GET/POST | `/livestream/settings`    | Read / update the IDN URL and username.                       |
 | POST     | `/livestream/cookies`     | Save the cookies used for authenticated streams.              |

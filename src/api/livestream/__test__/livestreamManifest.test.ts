@@ -48,4 +48,20 @@ describe("livestream manifest rewriting", () => {
 
     expect(selectManifestVariant(manifest, 1080)).toBeNull();
   });
+
+  it("keeps only the 1440p variant when the live offers 2K", () => {
+    const manifest = [
+      "#EXTM3U",
+      "#EXT-X-STREAM-INF:BANDWIDTH=12000000,RESOLUTION=2560x1440",
+      "index_2k.m3u8",
+      "#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080",
+      "index_1080.m3u8",
+    ].join("\n");
+
+    const selected = selectManifestVariant(manifest, 1440);
+
+    expect(selected).toContain("RESOLUTION=2560x1440");
+    expect(selected).toContain("index_2k.m3u8");
+    expect(selected).not.toContain("index_1080.m3u8");
+  });
 });

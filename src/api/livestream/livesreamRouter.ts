@@ -293,7 +293,7 @@ livesreamRouter.get("/output.m3u8", async (_req, res) => {
   return await servePlayerManifest(res);
 });
 
-for (const height of [1080, 720, 480, 360, 160]) {
+for (const height of [1440, 1080, 720, 480, 360, 160]) {
   livesreamRouter.get(`/${height}p.m3u8`, async (_req, res) => {
     return await servePlayerManifest(res, height);
   });
