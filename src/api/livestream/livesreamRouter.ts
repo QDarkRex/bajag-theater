@@ -248,7 +248,6 @@ livesreamRouter.post("/cookies", async (req, res) => {
   });
   const body = schema.parse(req.body);
   await saveCookieFile(body.cookies);
-  await clearCurrentStream();
 
   const serviceResponse = ServiceResponse.success("Cookies saved.", {
     cookiesConfigured: body.cookies.trim().length > 0,

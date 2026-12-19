@@ -88,7 +88,9 @@ holds the subscription. Both formats are accepted:
 - A raw **`Cookie:` header** string.
 
 Point `COOKIES` at that file, or paste the contents into the **Cookies** box in the web UI
-and click **Save Cookies**.
+and click **Save Cookies**. Saving cookies during a live recording does not restart
+Streamlink: the recorder reads through the local HLS proxy, which picks up the new cookie
+file on the next playlist request.
 
 Gold / `idnliveplus` rooms can use either playback path:
 

@@ -13,6 +13,18 @@ meaningful change so the next device/agent has continuity. Suggested format:
 
 ---
 
+## 2026-12-19 — Keep recording across cookie refresh
+- Who: Cursor Grok with QDarkRex
+- Did: Mid-show, CloudFront cookies expired and Streamlink got 403 until a new export
+  was saved. Saving cookies restarted the recorder and split the file. Streamlink cannot
+  reload `--http-cookie` values in a running process, so the recorder now reads the live
+  through the local HLS proxy. That proxy already re-reads the cookie file on every
+  request. Save Cookies no longer stops the current recording.
+- Result: `npx tsc --noEmit` passed and all 42 tests passed. Not deployed to x99 while
+  the concert is still live.
+- Next: After the show, deploy this change to x99. Until then, a cookie save on the
+  current server still restarts recording.
+
 ## 2026-12-19 — Switch Gold media-live shows off the IVS path
 - Who: Cursor Grok with QDarkRex
 - Did: The live Gold concert `AYO SENYUMLAH | 15th Anniversary Concert` resolved, but

@@ -3,6 +3,7 @@ import { readFile, stat, writeFile } from "node:fs/promises";
 
 import { getFormattedDate } from "@/common/utils/date";
 import { env } from "@/common/utils/envConfig";
+import { localRecorderUrl } from "@/common/utils/hlsManifest";
 import { getIdnLiveStream, getIdnLiveStreamFromUrl, parseCookieFile } from "@/common/utils/idnLive";
 import { getRuntimeConfig } from "@/common/utils/runtimeConfig";
 import { clearActiveStreamProcess, getStreamGeneration, setActiveStreamProcess } from "@/common/utils/streamState";
@@ -34,16 +35,13 @@ async function readCookieHeader() {
   return parseCookieFile(content);
 }
 
-function streamlinkCookieArgs(cookieHeader: string) {
-  if (!cookieHeader) {
+function streamlinkAuthArgs() {
+  if (!env.AUTH_USERNAME || !env.AUTH_PASSWORD) {
     return [];
   }
 
-  return cookieHeader
-    .split(";")
-    .map((cookie) => cookie.trim())
-    .filter(Boolean)
-    .flatMap((cookie) => ["--http-cookie", cookie]);
+  const token = Buffer.from(`${env.AUTH_USERNAME}:${env.AUTH_PASSWORD}`).toString("base64");
+  return ["--http-header", `Authorization=Basic ${token}`];
 }
 
 async function isPlaybackUrlReachable(url: string, cookieHeader: string) {
@@ -89,8 +87,6 @@ async function downloadStream(
   generation: number,
   restartFromBeginning: boolean,
 ): Promise<void> {
-  const cookieHeader = await readCookieHeader();
-
   await writeFile("isDownloading", "true");
 
   try {
@@ -104,10 +100,10 @@ async function downloadStream(
       `Origin=${IDN_ORIGIN}`,
       "--http-header",
       `Referer=${IDN_ORIGIN}/`,
+      ...streamlinkAuthArgs(),
       "-o",
       outputFile,
-      ...streamlinkCookieArgs(cookieHeader),
-      url,
+      localRecorderUrl(url, env.PORT),
       quality,
     ];
 

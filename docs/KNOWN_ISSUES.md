@@ -15,6 +15,10 @@ change. Newest/most important first.
 - **Cookies:** `media.idn.app` needs the CloudFront cookies from the same export:
   `CloudFront-Policy`, `CloudFront-Signature`, and `CloudFront-Key-Pair-Id`. IDN login
   cookies alone are not enough. CloudFront cookies can expire sooner than `id_token`.
+  On 2026-12-19 the concert cookies lasted about one hour (`20:10:54 WIB` after a
+  `19:11` export). Saving a fresh export used to restart Streamlink and split the
+  recording. After the seamless-cookie change, Save Cookies keeps the current
+  recording open and the local proxy uses the new file on the next playlist reload.
 - **2K:** When the live offers 2K, the master playlist includes a 1440-height variant
   (`index_2k.m3u8`). The recorder uses Streamlink `best`, so it takes that top variant.
 - **Implemented:** If the page already publishes a trusted `media.idn.app` URL, use it.

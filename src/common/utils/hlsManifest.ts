@@ -12,6 +12,12 @@ function toProxyUrl(targetUrl: string) {
   return `/livestream/proxy/${encodedUrl}${getProxyExtension(targetUrl)}`;
 }
 
+export function localRecorderUrl(playbackUrl: string, port: number) {
+  // Streamlink keeps the cookies it was started with. Recording through the
+  // local proxy lets a later cookie save take effect on the next playlist reload.
+  return `http://127.0.0.1:${port}${toProxyUrl(playbackUrl)}`;
+}
+
 function resolveProxyUrl(uri: string, baseUrl: string) {
   if (uri.startsWith("data:")) {
     return uri;
