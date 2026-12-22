@@ -37,12 +37,9 @@ change. Newest/most important first.
 - **Workaround:** Before each show, save the new live URL, or clear the URL field so the username
   is used.
 
-### Recordings are not backed up
-- The daily r720 backup skips `video/` and `replay/`. Copy anything worth keeping off
-  `/mnt/Data/bajag-theater` by hand.
-- The 2026-12-19 concert recording (`2026-12-19 11-27-08.ts` and possible later parts) is not on
-  r720. The x99 export of 2026-12-22 did not contain it either: the x99 `video/` folder was already
-  empty and had last changed on 2026-12-19 22:50 WIB.
+### Recordings on the server are not backed up
+- The daily r720 backup skips `video/` and `replay/`. The normal routine is to move recordings to the
+  NAS after each stream, so an empty `video/` folder is expected. Until then the HDD holds the only copy.
 
 ### Gold runtime verification needed after APT resolver fix
 - **2026-07-12 finding:** IDN Gold uses an Amazon IVS private channel. The `playback_url`
