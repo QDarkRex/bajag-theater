@@ -14,9 +14,11 @@ Production runs in Docker on **`r720`**, a friend's server (user `telecomadmin`)
 - The app is public, so keep `AUTH_USERNAME`, `AUTH_PASSWORD`, and `AUTH_SESSION_SECRET` set.
   Without a login, `/` returns 401 and `/health-check` returns 200; both are normal.
 - Recordings live on the HDD. `~/bajag-theater/video` and `~/bajag-theater/replay` are symlinks to
-  `/mnt/Data/bajag-theater/{video,replay}`. Keep them. The daily backup does **not** copy recordings.
+  `/mnt/Data/bajag-theater/{video,replay}`. Keep them. The daily backup does **not** copy recordings; move
+  them to the NAS after each stream.
 - The friend can recreate `theater-container` from Portainer. That happened on 2026-12-22 and
-  changed the login, so **the running container's env is authoritative, not `.env`**.
+  changed the login, so **the running container's env is authoritative**. `.env` was synced to it on
+  2026-12-22 and goes into the daily backup; sync it again whenever the login changes.
 
 > ⚠️ The bundled `docker-compose.yml` requests an **NVIDIA GPU** (`deploy.resources`), which the
 > container does not need. Deploy with a **GPU-free `docker run`** instead. The live-recording
@@ -28,7 +30,7 @@ Do this only while nothing is recording; replacing the container ends the record
 
 ```bash
 cd ~/bajag-theater
-docker exec theater-container cat isDownloading   # must print: false
+docker exec theater-container cat isDownloading   # false, or "No such file" if nothing was recorded yet
 
 git status --short      # cookies/cookies always shows as modified; never reset or commit it
 git fetch origin && git merge --ff-only origin/main
