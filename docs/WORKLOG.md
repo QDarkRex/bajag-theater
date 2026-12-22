@@ -13,6 +13,23 @@ meaningful change so the next device/agent has continuity. Suggested format:
 
 ---
 
+## 2026-12-22 — Production moved to r720 and updated to `59ec248`
+- Who: Claude (Claude Code) with QDarkRex
+- Did: Production moved from x99 to r720 (see `docs/DEPLOYMENT.md` for addresses). The r720 tree was
+  still `2439b36` plus the 2026-12-19 media-live patch; that patch is already in `main`, so the tree
+  was fast-forwarded to `59ec248`, the image rebuilt, and `theater-container` recreated with the
+  same volumes, port, and env. Cookies, `.env`, runtime config, and the HDD symlinks were kept.
+  The friend had recreated the container in Portainer with a different login, so the env came from
+  the running container, not from `.env`.
+- Result: `/health-check` returns 200 on the LAN, Tailscale, and public addresses. PBTM Portal reads
+  health and `/livestream/status` (`offline`, nothing is live). The recorder was tested in a
+  throwaway container with a public test stream: Streamlink read through the local proxy with login
+  and the file grew to 502 MB. Not yet tested: a real IDN live, Gold cookies, and saving cookies
+  during a recording. The earlier `No playback URL found` messages for `grem-261222131805` were
+  because that live had ended at 14:28 WIB.
+- Next: Before the next Gold show, save a complete cookie export and the new live URL, then check
+  that the recording grows.
+
 ## 2026-12-19 — Keep recording across cookie refresh
 - Who: Cursor Grok with QDarkRex
 - Did: Mid-show, CloudFront cookies expired and Streamlink got 403 until a new export

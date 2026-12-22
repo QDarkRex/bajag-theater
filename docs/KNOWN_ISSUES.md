@@ -25,9 +25,24 @@ change. Newest/most important first.
   Keep the IVS APT path for Gold rooms that still publish an IVS channel URL.
 - **Do not assume 2K caused the December 404s.** On 2026-12-19 the 404 happened because
   the resolver asked IVS for a channel that had already moved to `media.idn.app`.
-- **x99 deploy gap:** The live patch was applied on the server tree at `2439b36`. GitHub
-  `main` already contained later commits, including `/livestream/status`. After the show,
-  sync x99 to GitHub `main` before treating the server as fully current.
+- **Deploy gap closed 2026-12-22:** production (now r720) runs GitHub `main` at `59ec248`, so it has
+  `/livestream/status` and the seamless cookie save. The new recording path has not been used on a
+  real Gold live yet; it was tested on r720 with a public test stream only.
+
+### A saved IDN Live URL stops the username lookup
+- **Symptom:** After a show ends, the log repeats `No playback URL found for https://...` and the
+  next show is not recorded.
+- **Cause:** When **IDN Live URL** is set, only that URL is checked. A finished live never comes
+  back, and the **IDN Username** is ignored until the URL field is empty.
+- **Workaround:** Before each show, save the new live URL, or clear the URL field so the username
+  is used.
+
+### Recordings are not backed up
+- The daily r720 backup skips `video/` and `replay/`. Copy anything worth keeping off
+  `/mnt/Data/bajag-theater` by hand.
+- The 2026-12-19 concert recording (`2026-12-19 11-27-08.ts` and possible later parts) is not on
+  r720. The x99 export of 2026-12-22 did not contain it either: the x99 `video/` folder was already
+  empty and had last changed on 2026-12-19 22:50 WIB.
 
 ### Gold runtime verification needed after APT resolver fix
 - **2026-07-12 finding:** IDN Gold uses an Amazon IVS private channel. The `playback_url`
@@ -96,14 +111,13 @@ change. Newest/most important first.
   selector; the recorder remains fixed to `best`.
 
 ### `docker compose up` fails: `could not select device driver "nvidia"`
-- **Cause:** `docker-compose.yml` reserves an NVIDIA GPU; the VPS has none.
+- **Cause:** `docker-compose.yml` reserves an NVIDIA GPU; the original VPS had none. The app does not need one.
 - **Fix:** Deploy with a GPU-free `docker run` (see `docs/DEPLOYMENT.md`). The compose file
   is left as-is because other environments may have a GPU.
 
 ### Port 6969 "already allocated" on deploy
 - **Cause:** an older container (`bajag-theater-test`) was still publishing 6969.
-- **Fix:** stop/replace the old container; use `--volumes-from` to carry state to the new
-  one. Two containers with `--restart always` on the same port will fight after a daemon
+- **Fix:** stop/replace the old container and mount the same folders in the new one. Two containers with `--restart always` on the same port will fight after a daemon
   restart — keep only one.
 
 ### Path traversal in `/replay/*` (LFI)
@@ -123,7 +137,7 @@ change. Newest/most important first.
 
 ## Dead ends (tried, doesn't work — don't retry)
 
-- **Deploying via `docker compose up` on the VPS** — fails on the GPU reservation. Use
+- **Deploying via `docker compose up` on the server** — fails on the GPU reservation. Use
   `docker run`.
 - **Relying on a one-time static cookie export for long/continuous recording** — dies mid-way
   due to IDN token rotation. Needs the auto-refresh approach instead.
