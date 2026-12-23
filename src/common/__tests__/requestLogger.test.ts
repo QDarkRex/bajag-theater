@@ -41,7 +41,9 @@ describe("Request Logger Middleware", () => {
   it("keeps logins and session cookies out of the log", async () => {
     const lines: string[] = [];
     const secretApp = express();
-    secretApp.use(createRequestLogger({ enabled: true, stream: { write: (line: string) => lines.push(line) } as never }));
+    secretApp.use(
+      createRequestLogger({ enabled: true, stream: { write: (line: string) => lines.push(line) } as never }),
+    );
     secretApp.get("/", (_req, res) => res.cookie("session", "secret-set").send("ok"));
 
     await request(secretApp).get("/").set("Authorization", "Basic secret-auth").set("Cookie", "session=secret-cookie");
