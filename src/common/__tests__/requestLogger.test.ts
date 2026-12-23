@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import request from "supertest";
 
 import errorHandler from "@/common/middleware/errorHandler";
-import requestLogger from "@/common/middleware/requestLogger";
+import requestLogger, { requestLogger as createRequestLogger } from "@/common/middleware/requestLogger";
 
 describe("Request Logger Middleware", () => {
   const app = express();
@@ -36,6 +36,19 @@ describe("Request Logger Middleware", () => {
       const response = await request(app).get("/redirect");
       expect(response.status).toBe(StatusCodes.MOVED_TEMPORARILY);
     });
+  });
+
+  it("keeps logins and session cookies out of the log", async () => {
+    let log = "";
+    const secretApp = express();
+    secretApp.use(createRequestLogger({ enabled: true, stream: { write: (line: string) => (log += line) } as never }));
+    secretApp.get("/", (_req, res) => res.cookie("session", "secret-set").send("ok"));
+
+    await request(secretApp).get("/").set("Authorization", "Basic secret-auth").set("Cookie", "session=secret-cookie");
+
+    expect(log).toContain("GET completed");
+    expect(log).toContain("[Redacted]");
+    expect(log).not.toMatch(/secret-(auth|cookie|set)/);
   });
 
   describe("Error handling", () => {

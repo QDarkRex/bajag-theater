@@ -24,11 +24,11 @@ type PinoCustomProps = {
   responseBody: unknown;
 };
 
-const requestLogger = (options?: Options): RequestHandler[] => {
+export const requestLogger = (options?: Options): RequestHandler[] => {
   const pinoOptions: Options = {
     enabled: env.isProduction,
     customProps: customProps as unknown as Options["customProps"],
-    redact: [],
+    redact: ["request.headers.authorization", "request.headers.cookie", 'response.headers["set-cookie"]'],
     genReqId,
     customLogLevel,
     customSuccessMessage,
