@@ -46,6 +46,7 @@ docker rename theater-container theater-old
 docker stop theater-old
 docker run -d --name theater-container --restart unless-stopped \
   --env-file ~/theater-run.env \
+  --log-opt max-size=50m --log-opt max-file=3 \
   -p 6969:6969 \
   -v ~/bajag-theater/cookies:/app/cookies \
   -v ~/bajag-theater/video:/app/video \
